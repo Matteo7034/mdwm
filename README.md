@@ -1,5 +1,5 @@
 ## Preview
-![Screen](assets/screen5.png)
+![Screen](assets/screen6.png)
 
 
 Requirements
@@ -14,6 +14,8 @@ In order to build dwm you need the Xlib header files.
 - dmenu
 - picom
 - pipewire (systemd debian)
+- xsetroot
+- pywal
 
 Installation
 ------------
