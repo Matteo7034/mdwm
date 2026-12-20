@@ -1684,31 +1684,42 @@ tagmon(const Arg *arg)
 	sendmon(selmon->sel, dirtomon(arg->i));
 }
 
+
 void
 tile(Monitor *m)
 {
-	unsigned int i, n, h, mw, my, ty;
-	Client *c;
+	unsigned int i, n, h, r, g = 0, mw, my, ty;
+    unsigned int ox, oy, ow, oh;
+    Client *c;
 
 	for (n = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), n++);
 	if (n == 0)
 		return;
+    ox = m->wx + gappx;
+	oy = m->wy + gappx;
+	ow = m->ww - (2 * gappx);
+	oh = m->wh - (2 * gappx);
+
 
 	if (n > m->nmaster)
-		mw = m->nmaster ? m->ww * m->mfact : 0;
+        mw = m->nmaster ? (ow - (g = gappx)) * m->mfact : 0;
 	else
-		mw = m->ww;
-	for (i = my = ty = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
-		if (i < m->nmaster) {
-			h = (m->wh - my) / (MIN(n, m->nmaster) - i);
-			resize(c, m->wx, m->wy + my, mw - (2*c->bw), h - (2*c->bw), 0);
-			if (my + HEIGHT(c) < m->wh)
-				my += HEIGHT(c);
-		} else {
-			h = (m->wh - ty) / (n - i);
-			resize(c, m->wx + mw, m->wy + ty, m->ww - mw - (2*c->bw), h - (2*c->bw), 0);
-			if (ty + HEIGHT(c) < m->wh)
-				ty += HEIGHT(c);
+		mw = ow;
+    for(i = my = ty = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
+		if(i < m->nmaster) {
+			r = MIN(n, m->nmaster) - i;
+			h = (oh - my - gappx * (r - 1)) / r;
+			resize(c, ox, oy + my,
+			       mw - (2*c->bw), h - (2*c->bw), False);
+			my += HEIGHT(c) + gappx;
+		}
+		else {
+			r = n - i;
+			h = (oh - ty - gappx * (r - 1)) / r;
+			resize(c, ox + mw + g, oy + ty,
+			       ow - mw - g - (2*c->bw),
+			       h - (2*c->bw), False);
+			ty += HEIGHT(c) + gappx;
 		}
 }
 
